@@ -1,0 +1,33 @@
+# ThermoGuard
+
+Economic profile: ECONOMY MODE. This is an independent adoption of CoolerProprio
+v11.2, currently a non-actuating documentation, synthetic-test and delivery checkpoint.
+Read private `.aiad/project.json` for PROJECT_ROOT, GITHUB_REMOTE and AIAD_HOME.
+Consult the central AIAD_PROTOCOL_REGISTRY.md and relevant authoritative sections of
+AI_DEVELOPMENT_PLAYBOOK.md; do not copy the toolkit or run its bootstrapper here.
+Stop on identity conflict. Preserve the original ancestor repository and legacy tree.
+
+Legacy sources and historical firmware are private under `.aiad/legacy/`. Preserve
+byte integrity and provenance. Do not publish those sources, private identifiers,
+absolute personal paths, feedback, caches or unreviewed legacy history. The historical
+firmware has not been verified against the connected device; never assume its MCU.
+No thermal-control changes, firmware writes, serial-port opens or stress tests are
+authorized by adoption. Synthetic tests must never import/launch the control GUI.
+
+Run `python -B -m unittest discover -s tests -v`. Legacy characterization requires
+the private snapshot; public-only clones explicitly skip it. Passing characterization
+reproduces existing defects and does not establish repaired or safe physical behavior.
+
+Permanent delivery: `tools/finalize_feedback.py --increment VERSION --report REPORT.md
+--expected-sha256 REVIEWED_HASH`. Validate the report, finish checks and publication,
+then execute delivery as the final operational stage in the interactive operator
+context. For Codex desktop delivery, use an authorized require_escalated invocation;
+the sandbox account cannot access the operator's Explorer COM server. Never alter
+execution policy, global focus settings or Windows security. Require independent
+window, directory, exact selection and foreground observations; record sorting too.
+FEEDBACK_ATUAL contains only requested current artifacts. Retain originals and new
+per-execution evidence separately in ignored FEEDBACK_EVIDENCIAS.
+
+Review every staged file and outgoing commit before a checkpoint. Never force push,
+copy ancestor Git metadata, publish unrelated history or fabricate dates/activity.
+Verify remote commit identity after successful publication.

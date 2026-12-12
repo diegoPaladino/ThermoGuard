@@ -1,0 +1,23 @@
+# Private AIAD identity and original assessment evidence
+/.aiad/
+/FEEDBACK_ATUAL/
+/FEEDBACK_EVIDENCIAS/
+# Local environments, generated files, configuration and secrets
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/build/
+/dist/
+*.spec
+.env
+.env.*
+!.env.example
+*.log
+/config.local.*
+/settings.local.*
+
+# Private historical sources, firmware and adoption evidence
+/.private/
+/local/

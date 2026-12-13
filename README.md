@@ -8,7 +8,7 @@ engineering checkpoint**, not an operational cooling application or runnable rel
 
 - Legacy reliability findings and a focused implementation plan.
 - Synthetic characterization tests using fake telemetry, serial transport and timers.
-- A Windows feedback-delivery helper with independently verified Explorer outcomes.
+- A small adapter to the central Windows IFDM delivery helper with settled-state checks.
 
 The original application and historical firmware are preserved privately, unchanged.
 They are omitted from public Git because the application contains personal paths
@@ -22,7 +22,7 @@ Use Python 3.11 or compatible Python and run:
 python -B -m unittest discover -s tests -v
 ```
 
-The finalizer helper tests use the standard library. Legacy characterization runs
+The finalizer adapter tests use the standard library. Legacy characterization runs
 only when the private original snapshot exists; public-only clones report an explicit
 skip. The five characterization tests demonstrate existing defects, not fixes.
 Actual desktop delivery additionally requires Windows, existing pywin32 and private
@@ -46,3 +46,7 @@ redesign and broad refactoring remain outside the adoption scope.
 
 See [assessment and validation strategy](docs/ASSESSMENT.md) and
 [feedback mechanism record](docs/TECHNICAL_MECHANISMS.md).
+
+Foreground human visual acceptance remains pending: a prior instantaneous automated
+observation was disputed by the operator. The central IFDM helper now restores and
+rechecks the intended Explorer window after settling; API success alone is insufficient.

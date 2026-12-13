@@ -68,3 +68,13 @@ blocked; never disable execution policy to run a delivery wrapper.
 The public checkout intentionally excludes the legacy application and historical firmware.
 Local characterization reads the private preserved snapshot under `.aiad/legacy/source/`;
 public-only clones explicitly skip those five cases. No original source was refactored.
+
+
+## IFDM central adoption
+
+The project finalizer now verifies and loads the single central feedback/ifdm.py
+implementation through AIAD_HOME. Its central tests cover settled foreground and
+false-success prevention; project tests cover adapter identity/integrity. Preserve
+the previous disputed foreground evidence. The corrected mechanism restores minimized
+Explorer and rechecks exact folder/selection/foreground after settling; automated
+results remain distinct from pending operator visual acceptance.

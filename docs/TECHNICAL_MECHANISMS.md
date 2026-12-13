@@ -1,35 +1,42 @@
-# Verified native feedback delivery
+# IFDM — Interactive Foreground Delivery Mechanism
 
-Nature: Engineering Adaptation of established Windows Shell/COM and foreground APIs;
-no scientific originality claim. Maturity: locally operational in the legacy checkout;
-independent-root delivery acceptance is recorded privately per execution.
+Classification: Engineering Adaptation. Maturity: synthetic and partial operational
+validation; foreground human visual acceptance pending. No scientific originality claim.
 
-Problem: creating a script or launching Explorer does not prove that the operator
-can see the requested artifact. A sandbox account can be denied access to the
-interactive user's shell even in the same Windows session.
+Problem: an instantaneous API observation can disagree with the operator's visible
+experience. The operator explicitly reported background delivery despite the previous
+report's foreground_confirmed=True. The old helper did not restore minimized windows
+or verify focus after settling. The exact visual-failure cause remains unresolved.
 
-Implementation: `tools/finalize_feedback.py` checks local identity and report/source
-integrity, initializes COM, requests native folder/file selection, observes the
-Explorer window, directory, selection and foreground handle, and records a unique
-evidence run. Date-modified sorting is requested only for the relevant folder.
-Inputs: private project identity, reviewed report filename/hash and increment.
-Outputs: preserved report prefix, appended delivery status, private JSON evidence
-and integrity manifest. Exit 0 requires all four independent delivery observations.
+Provenance: independent checkpoint 4bfd8adba67b04e2b8f314427b278dbd5a0041c3;
+that checkpoint is not universal validation. Prior reports/evidence remain private and
+unchanged. The public record now reconciles the discrepancy rather than claiming
+foreground human acceptance.
 
-Evidence: four isolated helper tests cover success gating, path escape, missing
-artifacts and preservation of earlier runs. Prior native execution verified all four
-observations and folder sorting; current-root results remain separate. No hardware
-or human-perception acceptance follows from helper tests or API return codes.
+Implementation: tools/finalize_feedback.py is a small adapter loading feedback/ifdm.py
+from the registered AIAD_HOME, verified against the central SHA-256 manifest. Full
+TKCP record and primary Microsoft references reside in central feedback/README.md;
+the toolkit is not copied or published with this repository.
 
-Limitations: Windows session permissions and foreground rules can block delivery;
-use only authorized interactive-user execution and permitted taskbar/folder fallback.
-The helper requires private local identity and preserved source, not distributed in
-a public-only clone. No security policy changes, shell termination or coordinate
-input automation are allowed. Public documentation is a mechanism record, not a
-copy of private request/validation ledgers, which remain in local feedback evidence.
+Inputs: private identity, canonical root, reviewed report filename/hash, increment.
+Outputs: preserved report prefix, unique evidence directory, individual window/folder/
+selection/foreground observations, failure classification and appended report.
+The central helper initializes COM, performs native selection, restores minimized
+Explorer, requests foreground through supported APIs, then independently rechecks
+at three points across a bounded settling interval, with at most two attempts.
 
-Reuse only where identity, private evidence retention, report selection and desktop
-permissions are compatible. Broader platform portability and accessibility testing
-are future work, not established capabilities. Foundations are the native Windows
-Shell selection APIs, COM initialization and observation of actual window handles;
-this increment reuses validated local code without changing those API contracts.
+A sandbox account can be denied access to the operator's Explorer. Use authorized
+interactive operator context. PowerShell execution policy is not changed; Python is
+the delivery route. Background windows/API success/taskbar flashing are incomplete.
+Automated verification must never be presented as human visual acceptance.
+
+Validation: 19 central synthetic cases and 5 project adapter cases, using fake
+backends and isolated files. A single current interactive pilot is recorded privately;
+operator visual acceptance is requested in the resulting report. No hardware or
+thermal operation is performed or certified by this mechanism.
+
+Reuse requires compatible Windows/COM/pywin32, trusted central identity/manifest and
+authorized desktop execution. Other platforms require a compatible route. Windows
+can deny activation; record incomplete AFDP/VFD and recovery path without changing
+security/global focus settings, simulating keys, terminating Explorer or retrying
+without bounds. Future work includes accessibility and additional session validation.

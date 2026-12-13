@@ -31,3 +31,11 @@ per-execution evidence separately in ignored FEEDBACK_EVIDENCIAS.
 Review every staged file and outgoing commit before a checkpoint. Never force push,
 copy ancestor Git metadata, publish unrelated history or fabricate dates/activity.
 Verify remote commit identity after successful publication.
+
+IFDM centralization: the project finalizer is a thin manifest-checked adapter to
+feedback/ifdm.py at private AIAD_HOME. Read the central feedback/README.md and IFDM
+Playbook section. Do not duplicate the implementation. Mandatory automated acceptance
+requires a valid visible/restored Explorer window, exact directory/selection and
+foreground rechecked after settling. Human visual acceptance remains pending until
+the operator confirms it; the prior instantaneous success report was disputed.
+No global focus/security changes or simulated-key workarounds are allowed.

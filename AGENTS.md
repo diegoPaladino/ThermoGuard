@@ -39,3 +39,8 @@ requires a valid visible/restored Explorer window, exact directory/selection and
 foreground rechecked after settling. Human visual acceptance remains pending until
 the operator confirms it; the prior instantaneous success report was disputed.
 No global focus/security changes or simulated-key workarounds are allowed.
+
+Increment 02 serial layer: thermoguard_serial/ is isolated from the legacy app.
+Only injected fake enumeration, fake transport and controlled clocks are authorized
+for executable validation. No real serial backend is included. Do not integrate or
+actuate hardware without separate authorization. See docs/SERIAL_LIFECYCLE.md.

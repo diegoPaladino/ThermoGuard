@@ -7,7 +7,8 @@ engineering checkpoint**, not an operational cooling application or runnable rel
 ## Included
 
 - Legacy reliability findings and a focused implementation plan.
-- Synthetic characterization tests using fake telemetry, serial transport and timers.
+- An isolated serial lifecycle package with fake-transport simulation tests.
+- Synthetic legacy characterization using fake telemetry, transport and timers.
 - A small adapter to the central Windows IFDM delivery helper with settled-state checks.
 
 The original application and historical firmware are preserved privately, unchanged.
@@ -22,7 +23,9 @@ Use Python 3.11 or compatible Python and run:
 python -B -m unittest discover -s tests -v
 ```
 
-The finalizer adapter tests use the standard library. Legacy characterization runs
+All serial tests use fake enumeration/transport, controlled clocks and waits; no
+real serial backend is shipped. See [serial lifecycle](docs/SERIAL_LIFECYCLE.md).
+The serial engine and finalizer adapter use the standard library. Legacy characterization runs
 only when the private original snapshot exists; public-only clones report an explicit
 skip. The five characterization tests demonstrate existing defects, not fixes.
 Actual desktop delivery additionally requires Windows, existing pywin32 and private
@@ -39,8 +42,9 @@ No hardware safety, cooling performance or live serial acceptance is claimed.
 
 ## Next increment
 
-Resolve telemetry validity and fail-safe policy, then repair timer lifecycle,
-configuration validation and connection ownership with synthetic tests first.
+Define simulated telemetry validity and current-demand reconciliation policy.
+The independent serial layer is not integrated with the live application; thermal
+control and timer lifecycle changes remain deferred.
 Confirm deployed firmware before a separately authorized hardware pilot. Interface
 redesign and broad refactoring remain outside the adoption scope.
 

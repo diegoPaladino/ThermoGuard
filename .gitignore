@@ -21,3 +21,6 @@ __pycache__/
 # Private historical sources, firmware and adoption evidence
 /.private/
 /local/
+
+# Private operator request
+/prompt-ThermoGuard.txt

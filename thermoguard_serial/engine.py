@@ -93,6 +93,7 @@ class Snapshot:
     cleanup_failed: bool
     acknowledged_command: str = "unverified"
     physical_cooling: str = "unknown"
+    readiness_invalidated: bool = False
 
 
 @dataclass
@@ -114,6 +115,7 @@ class SerialEngine:
         self._enumerate, self._factory, self._clock = enumerate_devices, transport_factory, clock
         self._lock, self._owner = threading.RLock(), threading.Lock()
         self._cancel = threading.Event()
+        self._reset = threading.Event()
         self._state = State.INITIALIZING
         self._transport = self._device = self._pending = self._last = None
         self._desired = None
@@ -142,7 +144,8 @@ class SerialEngine:
             return Snapshot(self._state, self._desired, self._revision,
                             self._pending.command if self._pending else None, self._last,
                             self._session, self._retry_at, self._delay,
-                            self.identity.serial_number is not None, self._cleanup_failed)
+                            self.identity.serial_number is not None, self._cleanup_failed,
+                            readiness_invalidated=self._reset.is_set())
 
     def events(self):
         with self._lock:
@@ -162,10 +165,11 @@ class SerialEngine:
                 self._pending = None
             return self._revision
 
-    def reconcile(self, revision: int) -> bool:
+    def reconcile(self, revision: int, *, session: int | None = None) -> bool:
         """Explicit current-demand authorization for this connection generation."""
         with self._lock:
-            if (self._cancel.is_set() or self._state != State.CONNECTED
+            if (self._cancel.is_set() or self._reset.is_set() or self._state != State.CONNECTED
+                    or session is not None and session != self._session
                     or revision != self._revision or self._desired is None
                     or self._pending is not None):
                 self._event("reconciliation_rejected")
@@ -174,6 +178,12 @@ class SerialEngine:
                                      self._clock() + self.config.command_ttl)
             self._event("command_queued")
             return True
+
+    def invalidate_session(self):
+        """Report possible MCU reset/readiness loss; never infer a physical reset."""
+        self._reset.set()
+        with self._lock:
+            self._pending = self._last = None
 
     def request_stop(self):
         """Nonblocking cancellation; the owner performs cleanup on its next step."""
@@ -214,6 +224,9 @@ class SerialEngine:
             if self._cancel.is_set():
                 self._close()
                 self._transition(State.STOPPED)
+            elif self._reset.is_set():
+                self._reset.clear()
+                self._fail("session_invalidated")
             elif self._state == State.INITIALIZING:
                 self._transition(State.DISCOVERING)
             elif self._state == State.DISCOVERING:
@@ -264,6 +277,7 @@ class SerialEngine:
                 self.identity = replace(self.identity, serial_number=self._device.serial_number,
                                         interface=self._device.interface)
             self._session += 1
+            self._last = None
             self._pending = None
             self._retry_at = None
             self._delay = self.config.initial_backoff

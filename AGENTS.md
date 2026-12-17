@@ -44,3 +44,15 @@ Increment 02 serial layer: thermoguard_serial/ is isolated from the legacy app.
 Only injected fake enumeration, fake transport and controlled clocks are authorized
 for executable validation. No real serial backend is included. Do not integrate or
 actuate hardware without separate authorization. See docs/SERIAL_LIFECYCLE.md.
+
+
+DCP v3.0: at EVERY development-task entry, run
+`python -B tools/checkpoint_preflight.py` after verifying private identity and the
+central manifest. The adapter invokes central checkpoint/dcr.py through AIAD_HOME,
+uses America/Sao_Paulo on each invocation and keeps .aiad/dcp_state.json private.
+Same-day reuse never bypasses identity/outgoing-change checks. The helper does not
+intercept ChatGPT/Codex turns, commit or push; invocation is an agent requirement.
+Increment 02.1 authorizes only isolated thermal demand and fake-serial integration.
+Preserve the original 45 regression assertions. No real telemetry/serial/firmware,
+live legacy execution, stress test or physical pilot is authorized. See
+docs/THERMAL_DEMAND.md for policy, framing limitations and acceptance boundary.

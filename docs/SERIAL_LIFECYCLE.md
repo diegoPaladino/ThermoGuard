@@ -113,3 +113,14 @@ monotonic clock and an external reconciler. Next increment: simulated telemetry
 validity and demand reconciliation policy, followed by separately authorized adapter
 and hardware acceptance. Future investigation may assess latency, fairness and
 receiver resynchronization; these are engineering questions, not novelty claims.
+
+
+## Increment 02.1 compatibility update
+
+Explicit `reconcile(revision, session=...)` rejects an obsolete connection generation.
+`invalidate_session()` reports possible reset/readiness loss without performing I/O;
+new connections clear prior-session transmission evidence. The coordinator in
+[thermal demand](THERMAL_DEMAND.md) reevaluates current policy before fake writes.
+The receiver-buffer limitation remains unresolved; reconnect is not resynchronization.
+The original 35 serial tests and 10 pre-existing adapter/characterization tests remain
+unchanged. No live integration or real backend has been introduced.

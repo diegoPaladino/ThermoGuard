@@ -1,7 +1,7 @@
 # ThermoGuard
 
 Economic profile: ECONOMY MODE. This is an independent adoption of CoolerProprio
-v11.2, currently a non-actuating documentation, synthetic-test and delivery checkpoint.
+v11.2, currently an executable simulation MVP with synthetic tests and delivery governance.
 Read private `.aiad/project.json` for PROJECT_ROOT, GITHUB_REMOTE and AIAD_HOME.
 Consult the central AIAD_PROTOCOL_REGISTRY.md and relevant authoritative sections of
 AI_DEVELOPMENT_PLAYBOOK.md; do not copy the toolkit or run its bootstrapper here.
@@ -56,3 +56,10 @@ Increment 02.1 authorizes only isolated thermal demand and fake-serial integrati
 Preserve the original 45 regression assertions. No real telemetry/serial/firmware,
 live legacy execution, stress test or physical pilot is authorized. See
 docs/THERMAL_DEMAND.md for policy, framing limitations and acceptance boundary.
+
+Increment 03.0 adds main.py and thermoguard_sim/ for an exclusively synthetic PyQt5
+GUI using the unchanged 02.1 engines. No real backend is present. The separate
+`python -B -m tools.smoke_simulation` check may construct ONLY the new simulation
+window; it must never import or launch the private legacy control GUI. Standard
+regressions remain Qt-free and preserve all previous tests. See docs/SIMULATION.md
+and docs/SIMULATION_ENGINEERING.md for startup, validation and limitations.

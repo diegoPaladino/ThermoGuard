@@ -35,6 +35,9 @@ backends and isolated files. A single current interactive pilot is recorded priv
 operator visual acceptance is requested in the resulting report. No hardware or
 thermal operation is performed or certified by this mechanism.
 
+For the Increment 03.0 simulation composition record, see
+[SIMULATION_ENGINEERING.md](SIMULATION_ENGINEERING.md).
+
 Reuse requires compatible Windows/COM/pywin32, trusted central identity/manifest and
 authorized desktop execution. Other platforms require a compatible route. Windows
 can deny activation; record incomplete AFDP/VFD and recovery path without changing

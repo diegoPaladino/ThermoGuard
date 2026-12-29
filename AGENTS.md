@@ -73,3 +73,13 @@ changes, real serial backend, firmware write, fan actuation or stress test is al
 AED consolidates sanitized errors in ignored local/diagnostics; never publish runtime
 sensor identities or raw exceptions. See docs/TELEMETRY.md and
 docs/TELEMETRY_ENGINEERING.md for latency/shutdown and provider freshness limits.
+
+Increment 03.2 adds autonomous read-only MCT acquisition and optional verified-path
+OHM startup, plus local validated preferences and a three-tab UI. Native serial
+opening remains disabled unconditionally; the prepared adapter lives in
+thermoguard_app/pyserial_adapter.py and is validated only with injected fakes.
+USB enumeration is metadata-only; a candidate is not commissioned hardware.
+Do not restore readiness from settings or confuse a pinned OHM path/hash with
+firmware identity. Prepare Windows startup locally only; do not activate OS startup
+or unattended physical cooling. Preserve all 108 prior tests. See docs/AUTONOMOUS.md
+and docs/AUTONOMOUS_ENGINEERING.md. Firmware inspection remains read-only/private.

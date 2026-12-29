@@ -1,5 +1,8 @@
 # Increment 03.1 — Read-only OHM telemetry composition
 
+Historical 03.1 record. The 03.2 main window adds MCT and verified OHM startup;
+see [AUTONOMOUS_ENGINEERING.md](AUTONOMOUS_ENGINEERING.md).
+
 Technical name: single-owner WMI telemetry with generation-bound latest snapshots.
 Acronym: none introduced. Nature: Engineering Adaptation of established COM, WMI,
 dependency injection and synchronized snapshot techniques. No originality claim.

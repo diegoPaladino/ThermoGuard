@@ -1,0 +1,2 @@
+-r requirements-telemetry.txt
+pyserial==3.5

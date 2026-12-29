@@ -1,5 +1,8 @@
 # ThermoGuard 03.1 — Telemetria real, somente leitura
 
+Registro da interface 03.1, preservada para regressão. O ponto de entrada principal
+03.2 usa MCT e início automático: consulte [AUTONOMOUS.md](AUTONOMOUS.md).
+
 ## Preparar e iniciar
 
 Na raiz do projeto, use Python 3.11 e o ambiente em que PyQt5 está instalado:

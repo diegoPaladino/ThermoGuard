@@ -17,6 +17,12 @@ ERROR_CODES = frozenset({
     'namespace_unavailable', 'provider_unavailable', 'query_failed',
     'inventory_limit', 'invalid_inventory', 'no_cpu_sensors',
     'sensor_missing', 'invalid_reading',
+    'ambiguous_cpu_topology', 'ambiguous_cpu_discovery', 'missing_expected_cores',
+    'invalid_core_reading', 'startup_owned_elsewhere', 'ambiguous_ohm_process',
+    'ohm_path_unavailable', 'ohm_path_unverified', 'ohm_pin_mismatch',
+    'ohm_launch_disabled', 'ohm_launch_budget_exhausted', 'ohm_launch_cooldown',
+    'ohm_elevation_required', 'ohm_launch_failed',
+    'ohm_launch_uncertain',
 })
 
 
@@ -161,7 +167,7 @@ class TelemetryWorker:
             return
         snapshot = self.snapshot()
         # Fixed fields/codes only: no sensor names, identifiers, hostname or raw COM text.
-        payload = dict(schema=1, application='ThermoGuard 03.1', stage=stage,
+        payload = dict(schema=1, application='ThermoGuard ' + getattr(self, 'version', '03.1'), stage=stage,
                        timestamp_utc=datetime.now(timezone.utc).isoformat(),
                        expected='read_only_cpu_temperature', observed=snapshot.code,
                        attempts=snapshot.attempts, query_duration=snapshot.duration,

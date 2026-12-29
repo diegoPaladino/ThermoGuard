@@ -1,18 +1,23 @@
 # ThermoGuard
 
-ThermoGuard 03.1 is an executable MVP with **simulated telemetry** or optional
-**real read-only OpenHardwareMonitor telemetry via WMI**. Actuation always remains
+ThermoGuard 03.2 is an executable monitor with **automatic real read-only CPU core
+telemetry (MCT)** or simulated telemetry. Actuation always remains
 simulated, with a permanent **SIMULATION MODE** indicator. It uses PyQt5 and the
 unchanged isolated serial and thermal engines published in Increment 02.1.
-No real serial backend, firmware operation or fan actuation is included.
+No enabled real serial transport, firmware write or fan actuation is included.
 
 ## Included
 
-- Executable simulation: `python -B main.py` from the repository root.
+- Executable monitor: `python -B main.py` from the repository root.
 - Portuguese GUI with automatic/manual temperature, thresholds, countdown,
   disconnect/reconnect and missing/expired telemetry scenarios.
-- Explicit CPU sensor selection, read-only WMI worker, reception freshness and
-  bounded recovery/diagnostics. No averaging or implicit sensor choice.
+- Read-only WMI worker, reception freshness and bounded recovery/diagnostics.
+  Complete core discovery and a maximum reduction replace routine sensor selection.
+- The primary 03.2 window discovers physical cores automatically, uses their maximum
+  validated temperature, and separates Panel, Settings and Diagnostics tabs. The
+  previous explicit-selection interface remains available to regression smokes.
+- Verified-path OHM reuse/start, metadata-only USB discovery, validated local settings,
+  a lightweight chart and optional tray integration. Physical serial opening is blocked.
 - Isolated serial lifecycle and thermal demand/session reconciliation packages.
 - Deterministic fake-only tests for freshness, hysteresis, reconnect and framing limits.
 - Synthetic legacy characterization using fake telemetry, transport and timers.
@@ -40,10 +45,12 @@ python -m venv .venv
 
 See the [Portuguese operator manual](docs/SIMULATION.md) for first use, scenarios,
 recovery and limitations. Close the window to stop the timer and memory transports.
-For real telemetry on Windows, install `requirements-telemetry.txt` in the local
-environment if pywin32 is absent, then choose the real OHM/WMI mode and select a
-CPU temperature sensor. OHM must already be running and exposing its namespace;
-ThermoGuard never launches it. See [telemetry instructions](docs/TELEMETRY.md).
+For autonomous telemetry on Windows, install `requirements-autonomous.txt` in the
+local environment if dependencies are absent. The application reuses an OHM process
+and pins its readable executable path/hash. Subsequent startup can launch that exact
+verified executable without bypassing UAC. A new machine needs an existing readable
+OHM instance for initial registration. See [autonomous instructions](docs/AUTONOMOUS.md).
+For synthetic-only startup without native acquisition, use `python -B main.py --simulate`.
 
 Use Python 3.11 or compatible Python and run:
 
@@ -51,13 +58,14 @@ Use Python 3.11 or compatible Python and run:
 python -B -m unittest discover -s tests -v
 python -B -m tools.smoke_simulation
 python -B -m tools.smoke_telemetry
+python -B -m tools.smoke_autonomous
 ```
 
 All serial tests use fake enumeration/transport, controlled clocks and waits; no
 real serial backend is shipped. See [serial lifecycle](docs/SERIAL_LIFECYCLE.md) and
 [thermal demand and reconciliation](docs/THERMAL_DEMAND.md).
-The regression suite uses the standard library: all 85 previous tests are preserved,
-with 23 new telemetry tests (108 total). The separate GUI smokes require PyQt5 and construct
+The regression suite uses the standard library: all 108 previous tests are preserved,
+with 29 new autonomous-startup/MCT tests (137 total). The separate GUI smokes require PyQt5 and construct
 only the NEW simulation window using offscreen Qt. Use
 `python -B -m tools.smoke_simulation --desktop` for a native check with automatic
 shutdown. The private legacy control GUI is never imported or launched.
@@ -66,9 +74,10 @@ only when the private original snapshot exists; public-only clones report an exp
 skip. The five characterization tests demonstrate existing defects, not fixes.
 Actual desktop delivery additionally requires Windows, existing pywin32 and private
 local project identity. It opens only the feedback folder and never runs thermal
-control. The application requires only PyQt5; private identity and the central
+control. Simulation requires only PyQt5; private identity and the central
 toolkit are not needed to start the application. Real telemetry additionally uses
-pywin32 on Windows; simulation does not require it. No global environment change is needed.
+pywin32 on Windows and pySerial for USB metadata; simulation does not require them.
+No global environment change is needed.
 
 ## Current limitations
 
@@ -80,12 +89,13 @@ No hardware safety, cooling performance or live serial acceptance is claimed.
 
 Desired demand, transmitted bytes in memory and unknown physical state are shown
 separately. Conservative ON is a software demand policy, never proof of physical
-safety. Settings and simulation events are session-local. Telemetry failures produce
+safety. Validated preferences persist under ignored `local/settings.json`; current
+readiness, telemetry and physical state never persist. Simulation events are session-local. Telemetry failures produce
 one sanitized session diagnostic under ignored `local/diagnostics/`; no raw COM
-messages or sensor identities are written there. No settings persistence, chart,
-installer, packaged executable or physical thermal model is included.
+messages or sensor identities are written there. A bounded thermal chart is included;
+no installer, packaged executable or physical thermal model is included.
 
-One daemon worker performs serial WMI polls, publishing a single latest snapshot.
+One daemon worker performs sequential WMI polls, publishing a single latest snapshot.
 Calls cannot be forcibly cancelled by Python. Closing the GUI invalidates results
 and requests stop immediately; COM cleanup and terminal diagnostic completion are
 only possible if a pending OS call returns. This is not hard real-time or a strict
@@ -105,7 +115,8 @@ See [assessment and validation strategy](docs/ASSESSMENT.md) and
 [feedback mechanism record](docs/TECHNICAL_MECHANISMS.md).
 The [simulation engineering record](docs/SIMULATION_ENGINEERING.md) describes the
 implementation, focused usability review and validation boundary.
-See the [read-only telemetry engineering record](docs/TELEMETRY_ENGINEERING.md)
+See the [autonomous startup/MCT engineering record](docs/AUTONOMOUS_ENGINEERING.md)
+and the historical [read-only telemetry engineering record](docs/TELEMETRY_ENGINEERING.md)
 for worker ownership, diagnostics, freshness and shutdown limits.
 
 Foreground human visual acceptance remains pending: a prior instantaneous automated

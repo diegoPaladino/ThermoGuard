@@ -39,6 +39,8 @@ For the Increment 03.0 simulation composition record, see
 [SIMULATION_ENGINEERING.md](SIMULATION_ENGINEERING.md).
 The Increment 03.1 read-only WMI adaptation is recorded in
 [TELEMETRY_ENGINEERING.md](TELEMETRY_ENGINEERING.md).
+Increment 03.2 MCT/startup/OMP and the ten-heuristic evaluation:
+[AUTONOMOUS_ENGINEERING.md](AUTONOMOUS_ENGINEERING.md).
 
 Reuse requires compatible Windows/COM/pywin32, trusted central identity/manifest and
 authorized desktop execution. Other platforms require a compatible route. Windows

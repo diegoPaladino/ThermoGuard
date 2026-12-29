@@ -1,11 +1,14 @@
-# ThermoGuard 03.1 — Manual de simulação
+# ThermoGuard 03.2 — Manual de simulação
+
+Na interface em abas, os controles de cenário ficam em Configurações.
+O início real automático está documentado em [AUTONOMOUS.md](AUTONOMOUS.md).
 
 ## Iniciar
 
 Abra o PowerShell na raiz deste repositório. Com Python 3.11 e PyQt5 instalados:
 
 ```powershell
-python -B main.py
+python -B main.py --simulate
 ```
 
 Se PyQt5 estiver ausente, crie um ambiente local e instale a dependência:
@@ -13,10 +16,11 @@ Se PyQt5 estiver ausente, crie um ambiente local e instale a dependência:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -B main.py
+.\.venv\Scripts\python.exe -B main.py --simulate
 ```
 
-A janela mostra permanentemente **SIMULATION MODE — SOMENTE SIMULAÇÃO**.
+A janela mostra permanentemente **SIMULATION MODE · ATUAÇÃO SIMULADA**;
+o Painel identifica **TELEMETRIA SIMULADA**.
 No modo inicial de telemetria simulada, nenhum dispositivo é consultado ou controlado.
 A temperatura automática varia com
 uma onda sintética entre 35 e 85 °C. Essa onda não representa um modelo físico.

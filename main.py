@@ -1,4 +1,4 @@
-"""ThermoGuard simulation entry point. No hardware backend is available."""
+"""ThermoGuard entry point. Actuation is always simulated; telemetry is opt-in."""
 import sys
 
 

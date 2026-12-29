@@ -1,4 +1,4 @@
-# ThermoGuard 03.0 — Manual de simulação
+# ThermoGuard 03.1 — Manual de simulação
 
 ## Iniciar
 
@@ -17,7 +17,8 @@ python -m venv .venv
 ```
 
 A janela mostra permanentemente **SIMULATION MODE — SOMENTE SIMULAÇÃO**.
-Nenhum dispositivo é consultado ou controlado. A temperatura automática varia com
+No modo inicial de telemetria simulada, nenhum dispositivo é consultado ou controlado.
+A temperatura automática varia com
 uma onda sintética entre 35 e 85 °C. Essa onda não representa um modelo físico.
 
 ## Explorar os cenários
@@ -76,6 +77,8 @@ reconexão e pelo backoff. Se o Python não encontrar PyQt5, use o ambiente virt
 documentado acima. Não altere pacotes globais para corrigir dependências de outros
 programas. Para parar a aplicação, feche a janela normalmente.
 
-Sem telemetria real, persistência, gráfico, modelo térmico físico ou instalador.
+O modo opcional de telemetria real está documentado em [TELEMETRY.md](TELEMETRY.md).
+A atuação continua sempre simulada. Sem persistência de configurações, gráfico,
+modelo térmico físico ou instalador.
 Não há validação de desempenho térmico, firmware, portas reais ou acessibilidade
 em todas as escalas de tela. Aceitação humana da interface permanece pendente.

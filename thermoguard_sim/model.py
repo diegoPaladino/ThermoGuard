@@ -44,6 +44,7 @@ class Simulation:
         self.automatic = True
         self.connected = True
         self.telemetry = "fresh"
+        self.sample_provider = None
         self._frozen = None
         self.stopped = False
         self.events = deque(maxlen=128)
@@ -64,11 +65,18 @@ class Simulation:
         self.snapshot = None
 
     def _sample(self):
+        if self.sample_provider is not None:
+            return self.sample_provider()
         if self.telemetry == "missing":
             return None
         if self.telemetry == "stale":
             return self._frozen
         return Sample(self.temperature, self.clock())
+
+    def set_sample_provider(self, provider):
+        """Bind a cache-only provider; never call external telemetry from this owner."""
+        self.sample_provider = provider
+        self.thermal.configure(self.thermal.policy)
 
     def set_temperature(self, value):
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 150:
@@ -99,7 +107,7 @@ class Simulation:
     def tick(self):
         if self.stopped:
             return self.snapshot
-        if self.automatic:
+        if self.automatic and self.sample_provider is None:
             self.temperature = 60 + 25 * math.sin((self.clock() - self.started) / 15)
         self.snapshot = self.controller.tick()
         snap = self.snapshot

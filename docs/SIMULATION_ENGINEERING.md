@@ -1,5 +1,8 @@
 # Increment 03.0 — Simulation composition record
 
+Historical 03.0 scope. Increment 03.1 preserves this simulation and adds an opt-in
+read-only telemetry cache; see [TELEMETRY_ENGINEERING.md](TELEMETRY_ENGINEERING.md).
+
 Technical name: memory-adapter simulation with session-bound thermal reconciliation.
 Acronym: none introduced. Nature: Engineering Adaptation of established Qt event-loop,
 dependency-injection and finite-state-machine techniques; no originality claim.

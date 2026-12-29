@@ -6,6 +6,24 @@ from PyQt5.QtWidgets import (
 )
 
 from .model import Simulation
+from thermoguard_telemetry.worker import TelemetryWorker
+
+TELEMETRY_LABELS = {
+    'inactive': 'Inativa', 'waiting': 'Aguardando leitura WMI',
+    'selection_required': 'Selecione explicitamente um sensor de CPU',
+    'ok': 'Leitura WMI recebida', 'no_cpu_sensors': 'Nenhum sensor de temperatura de CPU disponível',
+    'namespace_unavailable': 'Namespace indisponível: OHM ausente, fechado ou não registrado',
+    'provider_unavailable': 'Classes WMI do OHM indisponíveis',
+    'permission_denied': 'Permissão WMI negada; verifique a configuração do OHM',
+    'dependency_missing': 'pywin32 ausente; consulte requirements-telemetry.txt',
+    'unsupported_platform': 'Leitura WMI disponível somente no Windows',
+    'query_failed': 'Falha na consulta WMI; nova tentativa limitada',
+    'inventory_limit': 'Inventário excede o limite de 256 linhas por consulta',
+    'invalid_inventory': 'Inventário WMI inválido ou ambíguo',
+    'sensor_missing': 'Sensor escolhido não está mais disponível',
+    'invalid_reading': 'Leitura inválida; demanda conservadora ON',
+    'stopped': 'Worker encerrado',
+}
 
 
 SERIAL_LABELS = {
@@ -35,10 +53,13 @@ def spin(value, minimum, maximum, suffix):
 
 
 class SimulationWindow(QMainWindow):
-    def __init__(self, simulation=None):
+    def __init__(self, simulation=None, telemetry_worker=None):
         super().__init__()
         self.simulation = simulation if simulation is not None else Simulation()
-        self.setWindowTitle("ThermoGuard 03.0 | SIMULATION MODE")
+        self.telemetry_worker = telemetry_worker if telemetry_worker is not None else TelemetryWorker()
+        self.real_mode = False
+        self._sensor_items = None
+        self.setWindowTitle("ThermoGuard 03.1 | SIMULATION MODE")
         self.resize(860, 820)
         self.setMinimumSize(500, 420)
         root = QWidget()
@@ -54,6 +75,33 @@ class SimulationWindow(QMainWindow):
         scroll.setWidget(body)
         layout.addWidget(scroll)
         self.setCentralWidget(root)
+
+        source_group = QGroupBox("Fonte de telemetria — atuação sempre simulada")
+        source_form = QFormLayout(source_group)
+        self.source_mode = QComboBox()
+        self.source_mode.addItem("Telemetria simulada", False)
+        self.source_mode.addItem("Telemetria real OHM/WMI — atuação simulada", True)
+        self.source_mode.currentIndexChanged.connect(self._source_changed)
+        source_form.addRow("Modo:", self.source_mode)
+        self.sensors = QComboBox()
+        self.sensors.addItem("Selecione um sensor de CPU", None)
+        self.sensors.setEnabled(False)
+        self.sensors.currentIndexChanged.connect(self._sensor_changed)
+        source_form.addRow("Sensor real:", self.sensors)
+        self.source_status = QLabel("Telemetria simulada; nenhuma consulta WMI é iniciada.")
+        self.source_status.setWordWrap(True)
+        source_form.addRow(self.source_status)
+        self.freshness = QLabel("Origem: gerador sintético")
+        self.freshness.setWordWrap(True)
+        source_form.addRow(self.freshness)
+        self.live_summary = QLabel("Aguardando avaliação térmica")
+        self.live_summary.setWordWrap(True)
+        self.live_summary.setStyleSheet("font-size:16px;font-weight:bold;")
+        source_form.addRow(self.live_summary)
+        self.telemetry_diagnostics = QLabel("")
+        self.telemetry_diagnostics.setWordWrap(True)
+        source_form.addRow(self.telemetry_diagnostics)
+        content.addWidget(source_group)
 
         scenario = QGroupBox("1. Cenário sintético")
         form = QFormLayout(scenario)
@@ -76,6 +124,7 @@ class SimulationWindow(QMainWindow):
         self.connection.clicked.connect(self._connection)
         form.addRow(self.connection)
         content.addWidget(scenario)
+        self.synthetic_controls = (self.auto, self.input_temperature, self.telemetry)
 
         policy = QGroupBox("2. Limiares e histerese")
         form = QFormLayout(policy)
@@ -118,7 +167,8 @@ class SimulationWindow(QMainWindow):
             "Abaixo do limiar OFF, aguarde a contagem. Use telemetria ausente/expirada "
             "ou desconecte para interrompê-la; restaure a condição para reiniciar. "
             "ON/OFF são apenas demandas. Transmissão em memória não confirma ação física. "
-            "Feche a janela para encerrar. Manual: docs/SIMULATION.md.")
+            "No modo real, escolha um sensor de CPU; não há média automática. "
+            "Feche a janela para encerrar. Manuais: docs/SIMULATION.md e docs/TELEMETRY.md.")
         help_text.setWordWrap(True)
         content.addWidget(help_text)
         content.addWidget(QLabel("Eventos recentes (limite de 128; códigos técnicos):"))
@@ -133,6 +183,76 @@ class SimulationWindow(QMainWindow):
         self.timer.timeout.connect(self.refresh)
         self.timer.start()
         self.refresh()
+
+    def _source_changed(self, _index):
+        self.real_mode = self.source_mode.currentData()
+        self.telemetry_worker.activate(self.real_mode)
+        self.simulation.set_sample_provider(self.telemetry_worker.sample if self.real_mode else None)
+        for widget in self.synthetic_controls:
+            widget.setEnabled(not self.real_mode)
+        self.sensors.setEnabled(self.real_mode)
+        self._sensor_items = None
+        self.banner.setText(
+            "SIMULATION MODE — ATUAÇÃO SIMULADA\nTELEMETRIA REAL OHM/WMI (SOMENTE LEITURA). Nenhum ventilador é controlado."
+            if self.real_mode else
+            "SIMULATION MODE — SOMENTE SIMULAÇÃO\nNenhum dispositivo ou ventilador é controlado.")
+        self.setWindowTitle("ThermoGuard 03.1 | " + (
+            "TELEMETRIA REAL / ATUAÇÃO SIMULADA" if self.real_mode else "SIMULATION MODE"))
+        self.refresh()
+
+    def _sensor_changed(self, _index):
+        if self.real_mode:
+            self.telemetry_worker.select(self.sensors.currentData())
+            self.simulation.set_sample_provider(self.telemetry_worker.sample)
+            self.refresh()
+
+    def _refresh_source(self):
+        if not self.real_mode:
+            self.source_status.setText("Telemetria simulada; nenhuma nova consulta WMI é iniciada.")
+            self.freshness.setText("Origem: gerador sintético | atuação em memória")
+            self.telemetry_diagnostics.setText("")
+            return
+        observed = self.telemetry_worker.snapshot()
+        items = tuple((sensor.identifier, sensor.name, sensor.hardware_name, sensor.parent)
+                      for sensor in observed.sensors)
+        if items != self._sensor_items:
+            previous = {item[0]: item for item in self._sensor_items or ()}
+            current = {item[0]: item for item in items}
+            changed_identity = (observed.selected in previous and
+                                previous[observed.selected] != current.get(observed.selected))
+            self._sensor_items = items
+            self.sensors.blockSignals(True)
+            self.sensors.clear()
+            self.sensors.addItem("Selecione um sensor de CPU (sem média automática)", None)
+            for identifier, name, hardware, parent in items:
+                self.sensors.addItem(f"{hardware} | {name} | {identifier}", identifier)
+            index = self.sensors.findData(observed.selected)
+            self.sensors.setCurrentIndex(max(0, index))
+            self.sensors.blockSignals(False)
+            if observed.selected is not None and (index < 0 or changed_identity):
+                self.telemetry_worker.select(None)
+                self.sensors.blockSignals(True)
+                self.sensors.setCurrentIndex(0)
+                self.sensors.blockSignals(False)
+                self.simulation.set_sample_provider(self.telemetry_worker.sample)
+                observed = self.telemetry_worker.snapshot()
+        self.source_status.setText(TELEMETRY_LABELS.get(observed.code, "Estado de leitura desconhecido"))
+        sample = observed.sample
+        age = max(0, self.simulation.clock() - sample.timestamp) if sample else None
+        if age is not None and age > self.simulation.thermal.policy.freshness_timeout:
+            self.source_status.setText("Telemetria expirada; aguardando nova leitura WMI. Demanda conservadora ON.")
+        progress = "consulta em andamento" if observed.polling else (
+            f"próxima consulta em {max(0, observed.next_poll - self.simulation.clock()):.1f} s"
+            if observed.next_poll is not None else "aguardando worker")
+        self.source_status.setText(f"{self.source_status.text()} | {progress} | consultas: {observed.attempts}")
+        age_text = f"idade da consulta: {age:.1f} s" if age is not None else "sem amostra selecionada"
+        self.freshness.setText(f"Origem: OpenHardwareMonitor / WMI / root\\OpenHardwareMonitor | {age_text}. "
+                               "Validade de recepção ≤ 5 s; OHM não informa a idade física da medição.")
+        self.telemetry_diagnostics.setText(
+            "Falha ao gravar diagnóstico local; sem detalhes sensíveis na GUI."
+            if observed.diagnostic_failed else
+            "Diagnóstico sanitizado desta sessão: local/diagnostics (um arquivo consolidado)."
+            if observed.diagnostic_file else "")
 
     def _automatic(self, enabled):
         self.simulation.automatic = enabled
@@ -162,10 +282,15 @@ class SimulationWindow(QMainWindow):
     def refresh(self):
         if self.simulation.stopped:
             return
+        self._refresh_source()
         snap = self.simulation.tick()
         thermal, serial = snap.thermal, snap.serial
         self.values["temperature"].setText(
-            f"{thermal.sample.celsius:.1f} °C (sintética)" if thermal.sample else "Sem amostra")
+            f"{thermal.sample.celsius:.1f} °C ({'real OHM/WMI' if self.real_mode else 'sintética'})"
+            if thermal.sample else "Sem amostra")
+        self.live_summary.setText(
+            f"{self.values['temperature'].text()} | {VALIDITY_LABELS.get(thermal.validity, thermal.validity)} "
+            f"| demanda {thermal.desired_command} (atuação simulada)")
         self.values["telemetry"].setText(VALIDITY_LABELS.get(thermal.validity, thermal.validity))
         remaining = max(0, serial.retry_at - self.simulation.clock()) if serial.retry_at else None
         retry = f" | nova tentativa em {remaining:.1f} s" if remaining is not None else ""
@@ -188,6 +313,7 @@ class SimulationWindow(QMainWindow):
 
     def shutdown(self):
         self.timer.stop()
+        self.telemetry_worker.stop()
         self.simulation.close()
 
     def closeEvent(self, event):

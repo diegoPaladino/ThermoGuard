@@ -63,3 +63,13 @@ GUI using the unchanged 02.1 engines. No real backend is present. The separate
 window; it must never import or launch the private legacy control GUI. Standard
 regressions remain Qt-free and preserve all previous tests. See docs/SIMULATION.md
 and docs/SIMULATION_ENGINEERING.md for startup, validation and limitations.
+
+Increment 03.1 authorizes real read-only OpenHardwareMonitor telemetry through local
+WMI, outside the GUI thread. Preserve the 85-test baseline and simulation interface.
+thermoguard_telemetry/ uses SELECT-only queries, explicit CPU sensor selection and
+bounded latest-only publication/retries. Synthetic tests must inject readers/COM;
+real WMI checks are separate explicit operations. No OHM auto-launch, permission
+changes, real serial backend, firmware write, fan actuation or stress test is allowed.
+AED consolidates sanitized errors in ignored local/diagnostics; never publish runtime
+sensor identities or raw exceptions. See docs/TELEMETRY.md and
+docs/TELEMETRY_ENGINEERING.md for latency/shutdown and provider freshness limits.

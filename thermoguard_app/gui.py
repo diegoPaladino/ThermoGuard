@@ -18,6 +18,8 @@ from .mct import AutomaticTelemetryWorker, MCTSource
 from .settings import Settings, SettingsStore
 from .startup import StartupSupervisor
 from .windows_startup import prepare_launcher
+from .commissioning import CommissioningWizard
+from thermoguard_protocol.simulation import ProtocolSimulation
 
 STATUS = dict(TELEMETRY_LABELS, **{
     'ambiguous_cpu_topology': 'Topologia de CPU não identificada com segurança',
@@ -99,6 +101,7 @@ class AutonomousWindow(QMainWindow):
         self.store = store if store is not None else SettingsStore()
         self._initial_settings_status = self.store.status
         self.model = model if model is not None else Simulation()
+        self.protocol = ProtocolSimulation(self.model.clock)
         self.supervisor = StartupSupervisor(self.store)
         self.source = source if source is not None else MCTSource(self.supervisor)
         self.worker = worker if worker is not None else AutomaticTelemetryWorker(self.source)
@@ -106,7 +109,7 @@ class AutonomousWindow(QMainWindow):
         self._last_diag = None
         self._events = deque(maxlen=128)
         self._last_event = None
-        self.setWindowTitle('ThermoGuard 03.2 — Monitor de CPU')
+        self.setWindowTitle('ThermoGuard 03.3 — Monitor de CPU')
         self.resize(920, 760)
         self.setMinimumSize(600, 480)
         self.setStyleSheet('QMainWindow{background:#f2f4f7;} QGroupBox{font-weight:600;padding-top:14px;}'
@@ -201,6 +204,10 @@ class AutonomousWindow(QMainWindow):
         self.advanced_status = QLabel('VID/PID e firmware não estabelecem autorização para abrir portas.')
         self.advanced_status.setWordWrap(True)
         af.addRow(self.advanced_status)
+        self.commissioning = QPushButton('Preparar comissionamento · ensaio sem hardware')
+        self.commissioning.setToolTip('Protocolo TG1 em memória; nenhuma conclusão libera portas reais.')
+        af.addRow(self.commissioning)
+        self.commissioning.clicked.connect(self.prepare_commissioning)
         self.prepare_startup = QPushButton('Preparar arquivo local para início com Windows')
         af.addRow(self.prepare_startup)
         self.startup_message = QLabel('Preparação não instala tarefa, chave Run ou atalho de inicialização.')
@@ -320,6 +327,7 @@ class AutonomousWindow(QMainWindow):
             return
         control = self.model.tick()
         demand, serial = control.thermal, control.serial
+        protocol = self.protocol.step(demand.desired_command, self.model.connected)
         telemetry = self.worker.snapshot()
         good = demand.validity == 'valid'
         value = demand.sample.celsius if demand.sample is not None and good else None
@@ -334,7 +342,8 @@ class AutonomousWindow(QMainWindow):
         self.countdown.setVisible(demand.state == ThermalState.OFF_PENDING)
         self.countdown.setText(f'OFF em {remaining:.1f} s de temperatura continuamente baixa' if remaining is not None else '')
         self.chart.append(self.model.clock(), value)
-        status = (telemetry.code if self.real_mode else 'simulated', demand.state.value, serial.state.value)
+        status = (telemetry.code if self.real_mode else 'simulated', demand.state.value, serial.state.value,
+                  'TG1:' + protocol.state)
         if status != self._last_event:
             self._events.append(f'{self.model.clock() - self.model.started:.1f}s | ' + ' / '.join(status))
             self._last_event = status
@@ -350,6 +359,11 @@ class AutonomousWindow(QMainWindow):
                     f'Conexão em memória: {serial.state.value} | sessão: {serial.session}',
                     f'Transmissão atual: {control.current_transmission}',
                     'ACK: não verificado | estado físico: desconhecido',
+                    f'TG1 em memória: {protocol.state} | desejado: {protocol.desired}',
+                    f'TG1 emitido: {protocol.transmitted} | ACK lógico do emulador: {protocol.acknowledged}',
+                    'TG1 físico: DESCONHECIDO | candidato não comissionado | serial nativa bloqueada',
+                    f'TG1 quadros rejeitados: host={self.protocol.host.framer.errors}, emulador={self.protocol.device.framer.errors}',
+                    'TG1 eventos recentes: ' + ', '.join(tuple(self.protocol.host.events)[-8:]),
                     f'Preferências: {self.store.status} | estado inicial: {self._initial_settings_status}',
                     'Frescor: idade da consulta ≤ 5 s; OHM não informa timestamp físico.',
                     'Chamadas COM bloqueadas não podem ser canceladas; nenhum worker substituto é criado.',
@@ -366,6 +380,10 @@ class AutonomousWindow(QMainWindow):
             self.startup_message.setText('Preparado em local/startup/ThermoGuard.cmd. Não ativado no Windows; atuação física permanece bloqueada.')
         except (OSError, ValueError):
             self.startup_message.setText('Falha ao preparar arquivo local; verifique permissão da pasta. Nenhuma configuração do Windows foi alterada.')
+
+    def prepare_commissioning(self):
+        wizard = CommissioningWizard(self)
+        wizard.exec_()
 
     def help(self):
         QMessageBox.information(self, 'Ajuda — ThermoGuard',
@@ -391,6 +409,7 @@ class AutonomousWindow(QMainWindow):
             self.timer.stop()
             self.worker.stop()
             self.model.close()
+            self.protocol.close()
             if self.tray is not None:
                 self.tray.hide()
             self._stopped = True

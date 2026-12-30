@@ -1,6 +1,6 @@
 # ThermoGuard
 
-ThermoGuard 03.2 is an executable monitor with **automatic real read-only CPU core
+ThermoGuard 03.3 is an executable monitor with **automatic real read-only CPU core
 telemetry (MCT)** or simulated telemetry. Actuation always remains
 simulated, with a permanent **SIMULATION MODE** indicator. It uses PyQt5 and the
 unchanged isolated serial and thermal engines published in Increment 02.1.
@@ -22,6 +22,9 @@ No enabled real serial transport, firmware write or fan actuation is included.
 - Deterministic fake-only tests for freshness, hysteresis, reconnect and framing limits.
 - Synthetic legacy characterization using fake telemetry, transport and timers.
 - A small adapter to the central Windows IFDM delivery helper with settled-state checks.
+- Versioned TG1 host/ESP32 emulator, a non-actuating firmware candidate and a
+  supervised preparation wizard in Settings. [Protocol](docs/PROTOCOL.md) and
+  [Portuguese commissioning preparation](docs/COMMISSIONING.md) explain the boundary.
 
 The original application and historical firmware are preserved privately, unchanged.
 They are omitted from public Git because the application contains personal paths
@@ -59,13 +62,15 @@ python -B -m unittest discover -s tests -v
 python -B -m tools.smoke_simulation
 python -B -m tools.smoke_telemetry
 python -B -m tools.smoke_autonomous
+python -B -m tools.smoke_commissioning
+python -B -m thermoguard_protocol.scenarios
 ```
 
 All serial tests use fake enumeration/transport, controlled clocks and waits; no
 real serial backend is shipped. See [serial lifecycle](docs/SERIAL_LIFECYCLE.md) and
 [thermal demand and reconciliation](docs/THERMAL_DEMAND.md).
-The regression suite uses the standard library: all 108 previous tests are preserved,
-with 29 new autonomous-startup/MCT tests (137 total). The separate GUI smokes require PyQt5 and construct
+The regression suite uses the standard library: all 137 previous tests are preserved,
+with 30 new TG1 communication tests (167 total). The separate GUI smokes require PyQt5 and construct
 only the NEW simulation window using offscreen Qt. Use
 `python -B -m tools.smoke_simulation --desktop` for a native check with automatic
 shutdown. The private legacy control GUI is never imported or launched.

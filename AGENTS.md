@@ -83,3 +83,12 @@ Do not restore readiness from settings or confuse a pinned OHM path/hash with
 firmware identity. Prepare Windows startup locally only; do not activate OS startup
 or unattended physical cooling. Preserve all 108 prior tests. See docs/AUTONOMOUS.md
 and docs/AUTONOMOUS_ENGINEERING.md. Firmware inspection remains read-only/private.
+
+Increment 03.3 adds thermoguard_protocol/ pure host/emulator state machines and an
+in-memory TG1 bridge, plus a supervised preparation wizard. Preserve all 137 prior
+tests and engine files. Candidate firmware is newly authored, uncommissioned and
+non-actuating: no GPIO assignments/drivers or hardware-enable flag. No native serial
+opening, flash or physical pilot is authorized. ACK is logical only; physical state
+stays unknown. Wizard completion never grants authorization or persists readiness.
+Standard tests remain GUI/native-import-free; use tools.smoke_commissioning separately.
+See docs/PROTOCOL.md, docs/COMMISSIONING.md and docs/PROTOCOL_ENGINEERING.md.
